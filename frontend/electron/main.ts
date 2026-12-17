@@ -116,7 +116,7 @@ function createWindow() {
     height: 920,
     minWidth: 1120,
     minHeight: 720,
-    backgroundColor: '#020617',
+    backgroundColor: '#f8fafc',
     title: 'MQ Desktop Client',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),

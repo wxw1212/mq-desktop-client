@@ -18,7 +18,7 @@ export interface AppSettings {
 const STORAGE_KEY = 'mq-desktop-settings-v1';
 
 const DEFAULT_SETTINGS: AppSettings = {
-  themeMode: 'dark',
+  themeMode: 'light',
   accent: 'indigo',
   fontSize: 'default',
   defaultPeekLimit: 50,
