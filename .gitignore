@@ -4,6 +4,7 @@ backend/target/
 
 # Frontend & Electron
 frontend/node_modules/
+frontend/package-lock.json
 frontend/dist/
 frontend/dist-electron/
 frontend/runtime/

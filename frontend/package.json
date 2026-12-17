@@ -1,6 +1,7 @@
 {
   "name": "mq-desktop-client",
   "version": "1.0.0",
+  "author": "wxw1212",
   "private": true,
   "description": "Cross-platform desktop client for RabbitMQ, RocketMQ, Kafka, ActiveMQ, Redis & MQTT",
   "main": "dist-electron/main.js",
@@ -27,7 +28,7 @@
     "@vitejs/plugin-vue": "^5.1.4",
     "concurrently": "^9.1.0",
     "cross-env": "^7.0.3",
-    "electron": "^33.2.0",
+    "electron": "33.4.11",
     "electron-builder": "^25.1.8",
     "tailwindcss": "^4.0.0",
     "typescript": "^5.6.3",
