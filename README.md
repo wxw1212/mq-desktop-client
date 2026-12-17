@@ -31,10 +31,10 @@
 
 ## 🖼️ 界面预览
 
-### 1. 深色主题工作台与多环境连接管理
+### 1. 清爽浅色主题工作台（默认）
 左侧连接树按分组与环境标签（`PROD` 红色警示、`STAGING`、`TEST`、`DEV`）聚合展示，支持搜索与按 MQ 类型筛选，双击即可开启独立会话标签页。
 
-![深色主题工作台](docs/screenshots/01-workbench-dark.png)
+![浅色主题工作台](docs/screenshots/01-workbench-light.png)
 
 ### 2. 动态协议连接配置与一键连通性测试
 选择不同的消息队列类型时，表单自动切换对应的专属配置项（如 RabbitMQ VHost/管理端口、RocketMQ NameServer/ACL、Kafka SASL/TLS、ActiveMQ Classic/Artemis、MQTT v3.1.1/v5.0），支持保存前一键测试连通性与延迟。
@@ -42,14 +42,14 @@
 ![新建连接与协议配置](docs/screenshots/02-connection-modal.png)
 
 ### 3. 桌面端设置中心（主题 / 强调色 / 偏好）
-支持深色、浅色、跟随系统三种模式，提供靛蓝、天蓝、翠绿、琥珀、玫红 5 种强调色与紧凑/标准/宽松字号密度，以及默认拉取条数、实时缓存上限等偏好配置。
+默认采用清爽白色主题，同时支持深色、跟随系统模式，提供靛蓝、天蓝、翠绿、琥珀、玫红 5 种强调色与紧凑/标准/宽松字号密度，以及默认拉取条数、实时缓存上限等偏好配置。
 
 ![桌面端设置中心](docs/screenshots/03-settings-modal.png)
 
-### 4. 清爽浅色主题工作台
-一键切换浅色模式，代码编辑器与所有工作区面板自动同步适配高对比度浅色配色。
+### 4. 一键切换深色主题
+点击顶部栏主题按钮或在设置中一键切换深色模式，代码编辑器与所有工作区面板自动同步适配深色配色。
 
-![浅色主题工作台](docs/screenshots/04-workbench-light.png)
+![深色主题工作台](docs/screenshots/04-workbench-dark.png)
 
 ---
 
