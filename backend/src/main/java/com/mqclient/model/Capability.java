@@ -1,0 +1,22 @@
+package com.mqclient.model;
+
+public enum Capability {
+    TOPICS,
+    QUEUES,
+    EXCHANGES,
+    BINDINGS,
+    CONSUMER_GROUPS,
+    PEEK_MESSAGES,
+    LIVE_CONSUME,
+    PUBLISH,
+    DELAY_MESSAGE,
+    SEARCH_MESSAGES,
+    CREATE_RESOURCE,
+    DELETE_RESOURCE,
+    PURGE_RESOURCE,
+    DLQ_MANAGEMENT,
+    RESET_OFFSET,
+    PUB_SUB,
+    STREAMS,
+    TOPIC_TREE
+}

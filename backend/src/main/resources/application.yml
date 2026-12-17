@@ -1,0 +1,16 @@
+server:
+  address: 127.0.0.1
+  port: ${MQ_CLIENT_PORT:18080}
+
+mq:
+  client:
+    auth-token: ${MQ_CLIENT_AUTH_TOKEN:}
+    data-dir: ${MQ_CLIENT_DATA_DIR:${user.home}/.mq-desktop-client}
+
+logging:
+  level:
+    com.mqclient: INFO
+    org.apache.kafka: WARN
+    org.apache.rocketmq: WARN
+    org.apache.activemq: WARN
+    io.lettuce: WARN
