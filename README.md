@@ -53,6 +53,16 @@
 
 ![深色主题工作台](docs/screenshots/04-workbench-dark.png)
 
+### 5. 消息浏览、检索与 JSON 详情抽屉
+连接任意 MQ 后，中间栏展示 Topic / Queue / 消费组堆积量，右侧支持非破坏性窥视（Peek）、WebSocket 实时监听、按 Key/MsgId/关键词检索，点击消息即可在右侧抽屉查看格式化 JSON 与自定义 Headers。
+
+![消息浏览与详情抽屉](docs/screenshots/05-message-browse-detail.png)
+
+### 6. 消息发送与自定义 Header 调试
+切换到「发送消息」面板，内置 CodeMirror 6 编辑器（支持一键格式化 JSON），可配置 Key / RoutingKey / Tag / 延迟级别 / QoS 与自定义 Headers。
+
+![消息发送与调试](docs/screenshots/06-message-publish.png)
+
 ---
 
 ## 📊 六大 MQ 能力支持矩阵
