@@ -1,8 +1,10 @@
 <div align="center">
 
-# MQ Desktop Client
+<img src="frontend/public/logo.svg" alt="MQ Client Logo" width="88" height="88" />
 
-**一款高颜值、开箱即用的跨平台多协议消息队列桌面端连接与管理工具**
+# MQ Desktop & Web Client
+
+**一款高颜值、开箱即用的跨平台多协议消息队列桌面端 / Web 端连接与管理工具**
 
 支持 **RabbitMQ · RocketMQ · Apache Kafka · ActiveMQ / Artemis · Redis (Streams & Pub/Sub) · MQTT**
 
@@ -111,6 +113,30 @@ flowchart TB
     Main -->|"内置 JRE 拉起 & 优雅退出"| Engine
     API --> Store
     API --> Adapters
+```
+
+---
+
+## 🌐 Web 版本部署与使用
+
+除独立桌面客户端外，本项目还提供**一体化 Web 版本**（前端静态资源直接内嵌于 Spring Boot Jar），适合团队内网共享或服务器容器部署：
+
+### 方式一：本地一键启动 Web 版
+直接双击根目录 [`start-web.bat`](start-web.bat)（或执行 `.\start-web.ps1 -Rebuild`），启动后自动在浏览器打开 `http://127.0.0.1:18080`。
+
+### 方式二：单 Jar 服务器部署（支持可选访问令牌）
+从 [GitHub Releases](https://github.com/wxw1212/mq-desktop-client/releases) 下载 `mq-web-client-1.0.0.jar`：
+```bash
+java -Xmx512m -jar mq-web-client-1.0.0.jar \
+  --server.address=0.0.0.0 \
+  --server.port=18080 \
+  --mq.client.auth-token=your-secret-token
+```
+访问 `http://<服务器IP>:18080`，如设置了 `auth-token`，浏览器会自动弹出令牌认证框。
+
+### 方式三：Docker Compose 一键部署
+```bash
+docker compose -f docker-compose.web.yml up -d --build
 ```
 
 ---

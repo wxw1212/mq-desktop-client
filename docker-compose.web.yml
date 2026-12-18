@@ -1,0 +1,17 @@
+services:
+  mq-web-client:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: mq-web-client
+    restart: unless-stopped
+    ports:
+      - "18080:18080"
+    environment:
+      MQ_CLIENT_HOST: "0.0.0.0"
+      MQ_CLIENT_PORT: "18080"
+      MQ_CLIENT_DATA_DIR: "/data"
+      # 可选：设置团队访问令牌（留空则免密访问）
+      MQ_CLIENT_AUTH_TOKEN: ""
+    volumes:
+      - ./data:/data

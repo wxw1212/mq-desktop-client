@@ -83,3 +83,42 @@ jobs:
             frontend/release/*.dmg
             frontend/release/*.AppImage
             frontend/release/*.zip
+
+  build-web:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: 'maven'
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install frontend dependencies & build Web JAR
+        run: |
+          cd frontend
+          npm install --registry=https://registry.npmjs.org
+          cd ..
+          chmod +x ./scripts/build-web.sh
+          ./scripts/build-web.sh
+          cp backend/target/mq-desktop-backend-1.0.0.jar mq-web-client-1.0.0.jar
+
+      - name: Upload Web JAR artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mq-web-client-jar
+          path: mq-web-client-1.0.0.jar
+
+      - name: Attach Web JAR to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: mq-web-client-1.0.0.jar

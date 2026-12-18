@@ -1,5 +1,5 @@
 server:
-  address: 127.0.0.1
+  address: ${MQ_CLIENT_HOST:127.0.0.1}
   port: ${MQ_CLIENT_PORT:18080}
 
 mq:

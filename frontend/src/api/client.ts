@@ -18,9 +18,29 @@ declare global {
   }
 }
 
-let cachedBaseUrl = 'http://127.0.0.1:18080';
+const WEB_TOKEN_KEY = 'mq-web-auth-token';
+
+let cachedBaseUrl = import.meta.env.DEV ? 'http://127.0.0.1:18080' : window.location.origin;
 let cachedToken = '';
 let configLoaded = false;
+
+export function isDesktopMode(): boolean {
+  return !!window.mqDesktop;
+}
+
+export function setWebAuthToken(token: string) {
+  cachedToken = token.trim();
+  try {
+    if (cachedToken) localStorage.setItem(WEB_TOKEN_KEY, cachedToken);
+    else localStorage.removeItem(WEB_TOKEN_KEY);
+  } catch {
+    // ignore
+  }
+}
+
+export function clearWebAuthToken() {
+  setWebAuthToken('');
+}
 
 export async function initBackendConfig() {
   if (configLoaded) return;
@@ -28,6 +48,12 @@ export async function initBackendConfig() {
     const cfg = await window.mqDesktop.getBackendConfig();
     cachedBaseUrl = cfg.baseUrl || cachedBaseUrl;
     cachedToken = cfg.authToken || '';
+  } else {
+    try {
+      cachedToken = localStorage.getItem(WEB_TOKEN_KEY) || '';
+    } catch {
+      cachedToken = '';
+    }
   }
   configLoaded = true;
 }
@@ -46,6 +72,9 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     headers
   });
   if (!res.ok) {
+    if (res.status === 401 && !window.mqDesktop) {
+      window.dispatchEvent(new CustomEvent('mq-auth-required'));
+    }
     let errMsg = `HTTP ${res.status}`;
     try {
       const body = await res.json();
@@ -61,7 +90,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 }
 
 export const mqApi = {
-  health: () => request<{ status: string }>('/api/health'),
+  health: () => request<{ status: string; version?: string; authRequired?: boolean }>('/api/health'),
   listConnections: () => request<ConnectionConfig[]>('/api/connections'),
   createConnection: (cfg: ConnectionConfig) =>
     request<ConnectionConfig>('/api/connections', { method: 'POST', body: JSON.stringify(cfg) }),

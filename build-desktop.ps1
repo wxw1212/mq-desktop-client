@@ -4,10 +4,16 @@ $RootDir = $PSScriptRoot
 $BackendDir = Join-Path $RootDir "backend"
 $FrontendDir = Join-Path $RootDir "frontend"
 
-if (-not $env:JAVA_HOME -or -not (Test-Path (Join-Path $env:JAVA_HOME "bin\jlink.exe"))) {
-    if (Test-Path "D:\jdk\jdk-18.0.2.1\bin\jlink.exe") {
-        $env:JAVA_HOME = "D:\jdk\jdk-18.0.2.1"
-    }
+$needJdk17 = $true
+if ($env:JAVA_HOME -and (Test-Path (Join-Path $env:JAVA_HOME "bin\java.exe"))) {
+    $prevPref = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    $ver = (& cmd /c "`"$env:JAVA_HOME\bin\java.exe`" -version 2>&1" | Select-Object -First 1) -join ""
+    $ErrorActionPreference = $prevPref
+    if ($ver -notmatch '"1\.8\.') { $needJdk17 = $false }
+}
+if ($needJdk17 -and (Test-Path "D:\jdk\jdk-18.0.2.1\bin\jlink.exe")) {
+    $env:JAVA_HOME = "D:\jdk\jdk-18.0.2.1"
 }
 
 Write-Host "=== [1/3] 构建后端 Jar ==="

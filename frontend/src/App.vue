@@ -2,11 +2,12 @@
   <div class="h-screen w-screen flex flex-col bg-slate-950 text-slate-100 overflow-hidden">
     <!-- 顶部栏与多会话 Tab -->
     <header class="h-11 shrink-0 border-b border-slate-800 bg-slate-900/90 px-3 flex items-center gap-3 select-none">
-      <div class="flex items-center gap-2 shrink-0 pr-2 border-r border-slate-800">
-        <div class="w-6 h-6 rounded-md bg-indigo-600 flex items-center justify-center text-white font-bold text-xs">
-          MQ
-        </div>
-        <span class="text-xs font-semibold tracking-wide text-slate-200">MQ Desktop Client</span>
+      <div class="flex items-center gap-2 shrink-0 pr-2.5 border-r border-slate-800">
+        <img src="/logo.svg" alt="MQ Client" class="w-6 h-6 rounded-md shadow-sm" />
+        <span class="text-xs font-semibold tracking-wide text-slate-200">MQ Client</span>
+        <span class="px-1.5 py-0.5 rounded text-[9px] font-semibold uppercase bg-indigo-600/25 text-indigo-300">
+          {{ desktopMode ? 'Desktop' : 'Web' }}
+        </span>
       </div>
 
       <!-- 会话 Tabs -->
@@ -33,8 +34,9 @@
         </div>
       </div>
 
-      <!-- 导入导出与主题切换 -->
+      <!-- 导入导出、主题切换与设置 -->
       <div class="flex items-center gap-1.5 shrink-0">
+        <input ref="fileInputRef" type="file" accept=".json,application/json" class="hidden" @change="onWebFileSelected" />
         <button
           @click="handleImport"
           title="导入连接配置 JSON"
@@ -85,6 +87,34 @@
     <OpsModals :modal-type="opsModal" @close="opsModal = null" />
     <SettingsModal v-if="showSettingsModal" @close="showSettingsModal = false" />
 
+    <!-- Web 访问令牌验证弹窗 -->
+    <div v-if="showAuthModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-sm rounded-xl bg-slate-900 border border-slate-700/80 shadow-2xl p-5 space-y-4 text-xs">
+        <div class="flex items-center gap-2">
+          <img src="/logo.svg" alt="MQ Client" class="w-5 h-5 rounded" />
+          <h3 class="text-sm font-semibold text-slate-100">Web 访问认证</h3>
+        </div>
+        <p class="text-slate-400 leading-relaxed">
+          当前服务端已启用访问令牌保护，请输入启动参数中的 <code class="px-1 py-0.5 rounded bg-slate-800 text-indigo-300">MQ_CLIENT_AUTH_TOKEN</code>。
+        </p>
+        <input
+          v-model="webTokenInput"
+          type="password"
+          placeholder="请输入访问令牌..."
+          @keyup.enter="submitWebToken"
+          class="w-full px-3 py-2 rounded-md bg-slate-950 border border-slate-800 text-xs text-slate-100 focus:outline-none focus:border-indigo-500"
+        />
+        <div class="flex justify-end gap-2">
+          <button
+            @click="submitWebToken"
+            class="px-4 py-1.5 rounded-md bg-indigo-600 hover:bg-indigo-500 text-white font-medium"
+          >
+            验证并进入
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- 全局 Toast -->
     <div
       v-if="workbench.toastMessage"
@@ -101,9 +131,9 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { Download, Moon, Settings, Sun, Upload, X } from 'lucide-vue-next';
-import { mqApi } from '@/api/client';
+import { isDesktopMode, mqApi, setWebAuthToken } from '@/api/client';
 import { useConnectionStore } from '@/stores/connections';
 import { useWorkbenchStore } from '@/stores/workbench';
 import { useSettingsStore } from '@/stores/settings';
@@ -119,8 +149,12 @@ const connStore = useConnectionStore();
 const workbench = useWorkbenchStore();
 const settings = useSettingsStore();
 
+const desktopMode = isDesktopMode();
 const showConnModal = ref(false);
 const showSettingsModal = ref(false);
+const showAuthModal = ref(false);
+const webTokenInput = ref('');
+const fileInputRef = ref<HTMLInputElement | null>(null);
 const editingConn = ref<ConnectionConfig | null>(null);
 const opsModal = ref<'create' | 'binding' | 'reset-offset' | 'dlq' | null>(null);
 
@@ -146,6 +180,7 @@ async function handleExport() {
       a.href = URL.createObjectURL(blob);
       a.download = 'mq-connections.json';
       a.click();
+      URL.revokeObjectURL(a.href);
     }
     workbench.notify('success', '连接配置已导出（已脱敏）');
   } catch (err: any) {
@@ -154,16 +189,29 @@ async function handleExport() {
 }
 
 async function handleImport() {
-  try {
-    let text: string | null = null;
-    if (window.mqDesktop) {
-      text = await window.mqDesktop.openJsonFile();
-    } else {
-      text = prompt('请粘贴连接配置 JSON 数组:');
+  if (window.mqDesktop) {
+    try {
+      const text = await window.mqDesktop.openJsonFile();
+      if (!text) return;
+      await mqApi.importConnections(JSON.parse(text));
+      await connStore.fetchAll();
+      workbench.notify('success', '连接配置导入成功');
+    } catch (err: any) {
+      workbench.notify('error', `导入失败: ${err.message}`);
     }
-    if (!text) return;
-    const parsed = JSON.parse(text);
-    await mqApi.importConnections(parsed);
+    return;
+  }
+  fileInputRef.value?.click();
+}
+
+async function onWebFileSelected(evt: Event) {
+  const input = evt.target as HTMLInputElement;
+  const file = input.files?.[0];
+  input.value = '';
+  if (!file) return;
+  try {
+    const text = await file.text();
+    await mqApi.importConnections(JSON.parse(text));
     await connStore.fetchAll();
     workbench.notify('success', '连接配置导入成功');
   } catch (err: any) {
@@ -171,10 +219,34 @@ async function handleImport() {
   }
 }
 
-onMounted(() => {
+async function submitWebToken() {
+  setWebAuthToken(webTokenInput.value);
+  try {
+    await connStore.fetchAll();
+    showAuthModal.value = false;
+    workbench.notify('success', '认证成功');
+  } catch (err: any) {
+    workbench.notify('error', `认证失败: ${err.message}`);
+  }
+}
+
+function onAuthRequired() {
+  showAuthModal.value = true;
+}
+
+onMounted(async () => {
   settings.init();
-  connStore.fetchAll().catch((err) => {
-    workbench.notify('error', `无法连接后端引擎: ${err.message}`);
-  });
+  window.addEventListener('mq-auth-required', onAuthRequired);
+  try {
+    await connStore.fetchAll();
+  } catch (err: any) {
+    if (!showAuthModal.value) {
+      workbench.notify('error', `无法连接后端引擎: ${err.message}`);
+    }
+  }
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener('mq-auth-required', onAuthRequired);
 });
 </script>

@@ -110,6 +110,14 @@ async function startBackendIfNeeded() {
   }
 }
 
+function findWindowIcon(): string | undefined {
+  const candidates = [
+    path.join(process.resourcesPath, 'build', 'icon.png'),
+    path.resolve(__dirname, '../build/icon.png')
+  ];
+  return candidates.find((p) => fs.existsSync(p));
+}
+
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1440,
@@ -117,6 +125,7 @@ function createWindow() {
     minWidth: 1120,
     minHeight: 720,
     backgroundColor: '#f8fafc',
+    icon: findWindowIcon(),
     title: 'MQ Desktop Client',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),

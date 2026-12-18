@@ -30,7 +30,8 @@ public class SecurityTokenFilter extends OncePerRequestFilter {
             return;
         }
         String path = request.getRequestURI();
-        if (HttpMethod.OPTIONS.matches(request.getMethod()) || "/api/health".equals(path)) {
+        boolean isProtectedApi = (path.startsWith("/api/") && !"/api/health".equals(path)) || path.startsWith("/ws/");
+        if (HttpMethod.OPTIONS.matches(request.getMethod()) || !isProtectedApi) {
             filterChain.doFilter(request, response);
             return;
         }

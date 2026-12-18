@@ -18,6 +18,6 @@ public class WebSocketConfig implements WebSocketConfigurer {
     @Override
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
         registry.addHandler(liveConsumeHandler, "/ws/consume")
-                .setAllowedOriginPatterns("http://localhost:*", "http://127.0.0.1:*", "file://*", "app://*");
+                .setAllowedOriginPatterns("*");
     }
 }
